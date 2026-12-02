@@ -43,6 +43,7 @@ func Test_IsTest_shouldReturnTrue_whenFuncIsTest(t *testing.T) {
 		{name: "upper case", src: "func TestFoo(t *testing.T) {}"},
 		{name: "prefix only", src: "func Test(t *testing.T) {}"},
 		{name: "TestMain with testing.T", src: "func TestMain(t *testing.T) {}"},
+		{name: "alias of testing.T", src: "type T = testing.T\nfunc TestX(t *T) {}"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

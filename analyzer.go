@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"go/ast"
+	"go/types"
 	"reflect"
 
 	"golang.org/x/tools/go/analysis"
@@ -50,8 +51,10 @@ func (r *runner) run(pass *analysis.Pass) (any, error) {
 		return nil, fmt.Errorf("validate settings: %w", err)
 	}
 
+	reported := map[*types.Var]bool{}
+
 	for _, f := range testfunc.TargetFiles(pass) {
-		c := fileContext{pass: pass, file: f, patterns: p}
+		c := fileContext{pass: pass, file: f, patterns: p, reportedFields: reported}
 		for _, d := range f.Decls {
 			if fd, ok := d.(*ast.FuncDecl); ok && testfunc.IsTest(fd, pass.TypesInfo) {
 				r.checkTest(c, fd)
@@ -70,10 +73,16 @@ func (r *runner) checkTest(c fileContext, d *ast.FuncDecl) {
 	if r.settings.GWT.Enabled {
 		c.checkGWT(d)
 	}
+
+	if r.settings.WantErr.Enabled {
+		c.checkWantErr(d)
+	}
 }
 
 type fileContext struct {
 	pass     *analysis.Pass
 	file     *ast.File
 	patterns patterns
+	// reportedFields is shared by the files of a package so that a row type used by several tables is reported once.
+	reportedFields map[*types.Var]bool
 }

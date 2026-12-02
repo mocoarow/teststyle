@@ -58,7 +58,7 @@ func isTestingT(t types.Type) bool {
 		return false
 	}
 
-	named, ok := ptr.Elem().(*types.Named)
+	named, ok := types.Unalias(ptr.Elem()).(*types.Named)
 	if !ok {
 		return false
 	}

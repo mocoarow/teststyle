@@ -32,6 +32,8 @@ func only(enable func(s *teststyle.Settings)) teststyle.Settings {
 func enableName(s *teststyle.Settings) { s.Name.Enabled = true }
 func enableGWT(s *teststyle.Settings)  { s.GWT.Enabled = true }
 
+func enableWantErr(s *teststyle.Settings) { s.WantErr.Enabled = true }
+
 func newAnalyzer(t *testing.T, s teststyle.Settings) *analysis.Analyzer {
 	t.Helper()
 
@@ -166,4 +168,95 @@ func Test_NewAnalyzer_shouldApplyFlag_whenGWTPatternFlagIsSet(t *testing.T) {
 
 	// when, then
 	runAnalyzer(t, a, "gwtflag")
+}
+
+func Test_NewAnalyzer_shouldReportWantErr_whenFieldIsBool(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrbool")
+}
+
+func Test_NewAnalyzer_shouldReportWantErr_whenErrorFieldMixesNilAndNonNil(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrmix")
+}
+
+func Test_NewAnalyzer_shouldReportWantErrOnce_whenRowTypeIsShared(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrshared")
+}
+
+func Test_NewAnalyzer_shouldReportWantErr_whenTableIsInSubtest(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrnested")
+}
+
+func Test_NewAnalyzer_shouldNotReportWantErr_whenAllRowsHaveError(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrallfail")
+}
+
+func Test_NewAnalyzer_shouldNotReportWantErr_whenFieldNameDoesNotMatch(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrname")
+}
+
+func Test_NewAnalyzer_shouldNotReportWantErr_whenLoopIsNotTable(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrnottable")
+}
+
+func Test_NewAnalyzer_shouldNotReportWantErr_whenRowTypeIsInOtherPackage(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+	require.NoError(t, a.Flags.Set("wanterr.pattern", "(?i)^wantErr$"))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrother")
+}
+
+func Test_NewAnalyzer_shouldNotReportWantErr_whenNoRowHasError(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableWantErr))
+
+	// when, then
+	runAnalyzer(t, a, "wanterrnoerr")
 }
