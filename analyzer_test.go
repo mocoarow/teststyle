@@ -30,6 +30,7 @@ func only(enable func(s *teststyle.Settings)) teststyle.Settings {
 }
 
 func enableName(s *teststyle.Settings) { s.Name.Enabled = true }
+func enableGWT(s *teststyle.Settings)  { s.GWT.Enabled = true }
 
 func newAnalyzer(t *testing.T, s teststyle.Settings) *analysis.Analyzer {
 	t.Helper()
@@ -134,4 +135,35 @@ func Test_Analyzer_Run_shouldReturnErrInvalidSettings_whenPatternFlagIsInvalid(t
 
 	// then
 	require.ErrorIs(t, err, teststyle.ErrInvalidSettings)
+}
+
+func Test_NewAnalyzer_shouldReportGWT_whenWordIsMissingOrOutOfOrder(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableGWT))
+
+	// when, then
+	runAnalyzer(t, a, "gwtbad")
+}
+
+func Test_NewAnalyzer_shouldNotReportGWT_whenWordsAreInOrder(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableGWT))
+
+	// when, then
+	runAnalyzer(t, a, "gwtok")
+}
+
+func Test_NewAnalyzer_shouldApplyFlag_whenGWTPatternFlagIsSet(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableGWT))
+	require.NoError(t, a.Flags.Set("gwt.pattern", `(?i)^(given|when|then)\b`))
+
+	// when, then
+	runAnalyzer(t, a, "gwtflag")
 }

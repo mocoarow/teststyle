@@ -51,7 +51,7 @@ func (r *runner) run(pass *analysis.Pass) (any, error) {
 	}
 
 	for _, f := range testfunc.TargetFiles(pass) {
-		c := fileContext{pass: pass, patterns: p}
+		c := fileContext{pass: pass, file: f, patterns: p}
 		for _, d := range f.Decls {
 			if fd, ok := d.(*ast.FuncDecl); ok && testfunc.IsTest(fd, pass.TypesInfo) {
 				r.checkTest(c, fd)
@@ -66,9 +66,14 @@ func (r *runner) checkTest(c fileContext, d *ast.FuncDecl) {
 	if r.settings.Name.Enabled {
 		c.checkName(d)
 	}
+
+	if r.settings.GWT.Enabled {
+		c.checkGWT(d)
+	}
 }
 
 type fileContext struct {
 	pass     *analysis.Pass
+	file     *ast.File
 	patterns patterns
 }

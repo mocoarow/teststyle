@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+
+	"github.com/mocoarow/teststyle/internal/gwt"
 )
 
 // ErrInvalidSettings is returned when settings contain invalid values.
@@ -45,7 +47,7 @@ const (
 
 const (
 	defaultNamePattern    = `^Test_[A-Za-z0-9]+(_[A-Za-z0-9]+)?_should[A-Z][A-Za-z0-9]*(_when[A-Z][A-Za-z0-9]*)?$`
-	defaultGWTPattern     = `^(given|when|then)\b`
+	defaultGWTPattern     = gwt.DefaultPattern
 	defaultWantErrPattern = `^(want|expect(ed)?)Err(or)?$`
 )
 
