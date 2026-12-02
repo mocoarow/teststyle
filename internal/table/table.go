@@ -16,12 +16,7 @@ func IsLoop(r *ast.RangeStmt, info *types.Info) bool {
 			return false
 		}
 
-		sel, ok := n.(*ast.SelectorExpr)
-		if !ok {
-			return true
-		}
-
-		if fn, ok := info.Uses[sel.Sel].(*types.Func); ok && fn.FullName() == testingTRun {
+		if call, ok := n.(*ast.CallExpr); ok && IsRun(call, info) {
 			found = true
 		}
 
@@ -29,6 +24,18 @@ func IsLoop(r *ast.RangeStmt, info *types.Info) bool {
 	})
 
 	return found
+}
+
+// IsRun reports whether call calls (*testing.T).Run.
+func IsRun(call *ast.CallExpr, info *types.Info) bool {
+	sel, ok := call.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+
+	fn, ok := info.Uses[sel.Sel].(*types.Func)
+
+	return ok && fn.FullName() == testingTRun
 }
 
 // Literal returns the composite literal that r ranges over:

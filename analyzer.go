@@ -77,6 +77,10 @@ func (r *runner) checkTest(c fileContext, d *ast.FuncDecl) {
 	if r.settings.WantErr.Enabled {
 		c.checkWantErr(d)
 	}
+
+	if r.settings.NoBranch.Enabled {
+		c.checkNoBranch(d)
+	}
 }
 
 type fileContext struct {

@@ -32,7 +32,8 @@ func only(enable func(s *teststyle.Settings)) teststyle.Settings {
 func enableName(s *teststyle.Settings) { s.Name.Enabled = true }
 func enableGWT(s *teststyle.Settings)  { s.GWT.Enabled = true }
 
-func enableWantErr(s *teststyle.Settings) { s.WantErr.Enabled = true }
+func enableWantErr(s *teststyle.Settings)  { s.WantErr.Enabled = true }
+func enableNoBranch(s *teststyle.Settings) { s.NoBranch.Enabled = true }
 
 func newAnalyzer(t *testing.T, s teststyle.Settings) *analysis.Analyzer {
 	t.Helper()
@@ -259,4 +260,54 @@ func Test_NewAnalyzer_shouldNotReportWantErr_whenNoRowHasError(t *testing.T) {
 
 	// when, then
 	runAnalyzer(t, a, "wanterrnoerr")
+}
+
+func Test_NewAnalyzer_shouldReportNoBranch_whenTestBodyHasBranch(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableNoBranch))
+
+	// when, then
+	runAnalyzer(t, a, "nobranchbody")
+}
+
+func Test_NewAnalyzer_shouldReportNoBranch_whenSubtestBodyHasBranch(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableNoBranch))
+
+	// when, then
+	runAnalyzer(t, a, "nobranchsubtest")
+}
+
+func Test_NewAnalyzer_shouldNotReportNoBranch_whenLoopIsTable(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableNoBranch))
+
+	// when, then
+	runAnalyzer(t, a, "nobranchtable")
+}
+
+func Test_NewAnalyzer_shouldNotReportNoBranch_whenBranchIsInOtherFuncLit(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableNoBranch))
+
+	// when, then
+	runAnalyzer(t, a, "nobranchfunclit")
+}
+
+func Test_NewAnalyzer_shouldNotReportNoBranch_whenBranchIsInHelper(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableNoBranch))
+
+	// when, then
+	runAnalyzer(t, a, "nobranchhelper")
 }
