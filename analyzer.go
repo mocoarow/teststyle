@@ -1,0 +1,74 @@
+package teststyle
+
+import (
+	"flag"
+	"fmt"
+	"go/ast"
+	"reflect"
+
+	"golang.org/x/tools/go/analysis"
+
+	"github.com/mocoarow/teststyle/internal/testfunc"
+)
+
+// Name is the name of the analyzer.
+const Name = "teststyle"
+
+const doc = "report tests that break the test conventions"
+
+// NewAnalyzer returns an analyzer that checks with s. Its flags override s.
+func NewAnalyzer(s Settings) (*analysis.Analyzer, error) {
+	if err := s.Validate(); err != nil {
+		return nil, fmt.Errorf("new analyzer: %w", err)
+	}
+
+	r := &runner{settings: s}
+	a := &analysis.Analyzer{
+		Name:             Name,
+		Doc:              doc,
+		URL:              "https://github.com/mocoarow/teststyle",
+		Flags:            flag.FlagSet{Usage: nil},
+		Run:              r.run,
+		RunDespiteErrors: false,
+		Requires:         nil,
+		ResultType:       reflect.TypeFor[struct{}](),
+		FactTypes:        nil,
+	}
+	registerFlags(&a.Flags, &r.settings)
+
+	return a, nil
+}
+
+type runner struct {
+	settings Settings
+}
+
+func (r *runner) run(pass *analysis.Pass) (any, error) {
+	// Flags are parsed after NewAnalyzer, so their values are validated here.
+	p, err := r.settings.compile()
+	if err != nil {
+		return nil, fmt.Errorf("validate settings: %w", err)
+	}
+
+	for _, f := range testfunc.TargetFiles(pass) {
+		c := fileContext{pass: pass, patterns: p}
+		for _, d := range f.Decls {
+			if fd, ok := d.(*ast.FuncDecl); ok && testfunc.IsTest(fd, pass.TypesInfo) {
+				r.checkTest(c, fd)
+			}
+		}
+	}
+
+	return struct{}{}, nil
+}
+
+func (r *runner) checkTest(c fileContext, d *ast.FuncDecl) {
+	if r.settings.Name.Enabled {
+		c.checkName(d)
+	}
+}
+
+type fileContext struct {
+	pass     *analysis.Pass
+	patterns patterns
+}
