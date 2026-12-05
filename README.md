@@ -12,6 +12,19 @@ teststyle -name.pattern='^Test[A-Z]' ./...
 
 Run `teststyle -help` to see every flag.
 
+## Rules
+
+Each rule is switched with `-<key>.enabled`. Only `dupcase` is disabled by default.
+
+| key | reports |
+| --- | --- |
+| `name` | test names that do not match `-name.pattern` |
+| `gwt` | tests without `given`, `when` and `then` comments in this order (`-gwt.pattern`) |
+| `wanterr` | table fields matching `-wanterr.pattern` that are `bool`, or `error` with both nil and non-nil rows |
+| `nobranch` | `if`, `for`, `switch` and `select` in tests, except the loop over a table that calls `t.Run` |
+| `errorassert` | `assert.Error` and `assert.Errorf` |
+| `dupcase` | tests in the same file whose bodies differ only in the values of number, string and rune literals of the same kind |
+
 ## Development
 
 Requires Go 1.26, [golangci-lint](https://golangci-lint.run/) v2 and [Task](https://taskfile.dev/).

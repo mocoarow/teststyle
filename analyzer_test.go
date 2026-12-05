@@ -36,6 +36,7 @@ func enableWantErr(s *teststyle.Settings)  { s.WantErr.Enabled = true }
 func enableNoBranch(s *teststyle.Settings) { s.NoBranch.Enabled = true }
 
 func enableErrorAssert(s *teststyle.Settings) { s.ErrorAssert.Enabled = true }
+func enableDupCase(s *teststyle.Settings)     { s.DupCase.Enabled = true }
 
 func newAnalyzer(t *testing.T, s teststyle.Settings) *analysis.Analyzer {
 	t.Helper()
@@ -342,4 +343,56 @@ func Test_NewAnalyzer_shouldNotReportErrorAssert_whenOtherFuncIsCalled(t *testin
 
 	// when, then
 	runAnalyzer(t, a, "errorassertok")
+}
+
+func Test_NewAnalyzer_shouldReportDupCase_whenBodiesHaveSameShape(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableDupCase))
+
+	// when, then
+	runAnalyzer(t, a, "dupcasebad")
+}
+
+func Test_NewAnalyzer_shouldNotReportDupCase_whenShapeDiffers(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableDupCase))
+
+	// when, then
+	runAnalyzer(t, a, "dupcasediff")
+}
+
+func Test_NewAnalyzer_shouldNotReportDupCase_whenFuncIsNotTest(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableDupCase))
+
+	// when, then
+	runAnalyzer(t, a, "dupcasehelper")
+}
+
+func Test_NewAnalyzer_shouldNotReportDupCase_whenTestsAreInDifferentFiles(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableDupCase))
+
+	// when, then
+	runAnalyzer(t, a, "dupcaseok")
+}
+
+func Test_NewAnalyzer_shouldNotReportDupCase_whenDisabledByDefault(t *testing.T) {
+	t.Parallel()
+
+	// given
+	s := disabled()
+	s.DupCase = teststyle.DefaultSettings().DupCase
+	a := newAnalyzer(t, s)
+
+	// when, then
+	runAnalyzer(t, a, "dupcasedefault")
 }

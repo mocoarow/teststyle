@@ -64,6 +64,10 @@ func (r *runner) run(pass *analysis.Pass) (any, error) {
 		if r.settings.ErrorAssert.Enabled {
 			c.checkErrorAssert()
 		}
+
+		if r.settings.DupCase.Enabled {
+			c.checkDupCase()
+		}
 	}
 
 	return struct{}{}, nil
