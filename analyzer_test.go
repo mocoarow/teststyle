@@ -35,6 +35,8 @@ func enableGWT(s *teststyle.Settings)  { s.GWT.Enabled = true }
 func enableWantErr(s *teststyle.Settings)  { s.WantErr.Enabled = true }
 func enableNoBranch(s *teststyle.Settings) { s.NoBranch.Enabled = true }
 
+func enableErrorAssert(s *teststyle.Settings) { s.ErrorAssert.Enabled = true }
+
 func newAnalyzer(t *testing.T, s teststyle.Settings) *analysis.Analyzer {
 	t.Helper()
 
@@ -310,4 +312,34 @@ func Test_NewAnalyzer_shouldNotReportNoBranch_whenBranchIsInHelper(t *testing.T)
 
 	// when, then
 	runAnalyzer(t, a, "nobranchhelper")
+}
+
+func Test_NewAnalyzer_shouldReportErrorAssert_whenAssertErrorIsReferenced(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableErrorAssert))
+
+	// when, then
+	runAnalyzer(t, a, "errorassertbad")
+}
+
+func Test_NewAnalyzer_shouldReportErrorAssert_whenAssertErrorIsCalledInHelper(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableErrorAssert))
+
+	// when, then
+	runAnalyzer(t, a, "errorasserthelper")
+}
+
+func Test_NewAnalyzer_shouldNotReportErrorAssert_whenOtherFuncIsCalled(t *testing.T) {
+	t.Parallel()
+
+	// given
+	a := newAnalyzer(t, only(enableErrorAssert))
+
+	// when, then
+	runAnalyzer(t, a, "errorassertok")
 }

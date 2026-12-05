@@ -60,6 +60,10 @@ func (r *runner) run(pass *analysis.Pass) (any, error) {
 				r.checkTest(c, fd)
 			}
 		}
+
+		if r.settings.ErrorAssert.Enabled {
+			c.checkErrorAssert()
+		}
 	}
 
 	return struct{}{}, nil
