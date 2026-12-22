@@ -3,6 +3,8 @@
 [![Test](https://img.shields.io/github/actions/workflow/status/mocoarow/teststyle/test.yml?branch=main&event=push&logo=github&label=test)](https://github.com/mocoarow/teststyle/actions/workflows/test.yml)
 [![Codecov](https://img.shields.io/codecov/c/github/mocoarow/teststyle?logo=codecov)](https://codecov.io/gh/mocoarow/teststyle)
 [![Go Reference](https://pkg.go.dev/badge/github.com/mocoarow/teststyle.svg)](https://pkg.go.dev/github.com/mocoarow/teststyle)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/mocoarow/teststyle?logo=go)](go.mod)
+[![License](https://img.shields.io/github/license/mocoarow/teststyle)](LICENSE)
 
 `teststyle` is a Go static analysis tool (linter) that reports tests that break test conventions.
 
